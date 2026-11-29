@@ -6,28 +6,14 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>380</width>
-    <height>197</height>
+    <width>430</width>
+    <height>330</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string>WinKeyer Settings</string>
   </property>
   <layout class="QGridLayout" name="gridLayout_2">
-   <item row="1" column="0">
-    <widget class="QCheckBox" name="paddle_echo_back">
-     <property name="text">
-      <string>Paddle Echo Back</string>
-     </property>
-    </widget>
-   </item>
-   <item row="1" column="2" colspan="2">
-    <widget class="QCheckBox" name="auto_space">
-     <property name="text">
-      <string>Auto Space</string>
-     </property>
-    </widget>
-   </item>
    <item row="0" column="0">
     <widget class="QCheckBox" name="disable_paddle_watchdog">
      <property name="text">
@@ -35,32 +21,18 @@
      </property>
     </widget>
    </item>
-   <item row="2" column="2" colspan="2">
-    <widget class="QCheckBox" name="ct_spacing">
-     <property name="text">
-      <string>CT Spacing</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="1">
-    <spacer name="horizontalSpacer_3">
+   <item row="0" column="1">
+    <spacer name="horizontalSpacer">
      <property name="orientation">
       <enum>Qt::Orientation::Horizontal</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
-       <width>40</width>
+       <width>20</width>
        <height>20</height>
       </size>
      </property>
     </spacer>
-   </item>
-   <item row="3" column="0">
-    <widget class="QCheckBox" name="serial_echo_back">
-     <property name="text">
-      <string>Serial Echo Back</string>
-     </property>
-    </widget>
    </item>
    <item row="0" column="2">
     <widget class="QLabel" name="label">
@@ -93,10 +65,10 @@
      </item>
     </widget>
    </item>
-   <item row="2" column="0">
-    <widget class="QCheckBox" name="paddle_swap">
+   <item row="1" column="0">
+    <widget class="QCheckBox" name="paddle_echo_back">
      <property name="text">
-      <string>Paddle Swap</string>
+      <string>Paddle Echo Back</string>
      </property>
     </widget>
    </item>
@@ -107,26 +79,175 @@
      </property>
      <property name="sizeHint" stdset="0">
       <size>
-       <width>40</width>
+       <width>20</width>
        <height>20</height>
       </size>
      </property>
     </spacer>
    </item>
-   <item row="0" column="1">
-    <spacer name="horizontalSpacer">
+   <item row="1" column="2" colspan="2">
+    <widget class="QCheckBox" name="auto_space">
+     <property name="text">
+      <string>Auto Space</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <widget class="QCheckBox" name="paddle_swap">
+     <property name="text">
+      <string>Paddle Swap</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1">
+    <spacer name="horizontalSpacer_3">
      <property name="orientation">
       <enum>Qt::Orientation::Horizontal</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
-       <width>40</width>
+       <width>20</width>
        <height>20</height>
       </size>
      </property>
     </spacer>
    </item>
+   <item row="2" column="2" colspan="2">
+    <widget class="QCheckBox" name="ct_spacing">
+     <property name="text">
+      <string>CT Spacing</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="0">
+    <widget class="QCheckBox" name="serial_echo_back">
+     <property name="text">
+      <string>Serial Echo Back</string>
+     </property>
+    </widget>
+   </item>
    <item row="4" column="0" colspan="4">
+    <widget class="QGroupBox" name="groupBox_extras">
+     <property name="title">
+      <string>Keyer Timing &amp; Sidetone</string>
+     </property>
+     <layout class="QGridLayout" name="gridLayout_extras">
+      <item row="0" column="0">
+       <widget class="QLabel" name="label_weight">
+        <property name="text">
+         <string>Weighting (%)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QSpinBox" name="weight">
+        <property name="minimum">
+         <number>10</number>
+        </property>
+        <property name="maximum">
+         <number>90</number>
+        </property>
+        <property name="value">
+         <number>50</number>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="2">
+       <widget class="QLabel" name="label_farnsworth">
+        <property name="text">
+         <string>Farnsworth WPM</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="3">
+       <widget class="QSpinBox" name="farnsworth_wpm">
+        <property name="specialValueText">
+         <string>Off</string>
+        </property>
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>99</number>
+        </property>
+        <property name="value">
+         <number>0</number>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="label_ptt_lead">
+        <property name="text">
+         <string>PTT Lead (ms)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="ptt_lead">
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>2500</number>
+        </property>
+        <property name="singleStep">
+         <number>10</number>
+        </property>
+        <property name="value">
+         <number>0</number>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="2">
+       <widget class="QLabel" name="label_ptt_tail">
+        <property name="text">
+         <string>PTT Tail (ms)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="3">
+       <widget class="QSpinBox" name="ptt_tail">
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>2500</number>
+        </property>
+        <property name="singleStep">
+         <number>10</number>
+        </property>
+        <property name="value">
+         <number>0</number>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="label_sidetone">
+        <property name="text">
+         <string>Sidetone (0=Off)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QSpinBox" name="sidetone_freq">
+        <property name="specialValueText">
+         <string>Off</string>
+        </property>
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>15</number>
+        </property>
+        <property name="value">
+         <number>6</number>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="5" column="0" colspan="4">
     <widget class="QDialogButtonBox" name="buttonBox">
      <property name="orientation">
       <enum>Qt::Orientation::Horizontal</enum>

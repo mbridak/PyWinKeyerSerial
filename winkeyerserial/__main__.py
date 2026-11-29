@@ -175,6 +175,7 @@ class WinKeyer(QtWidgets.QMainWindow):
         self.sendmsg5_button.clicked.connect(self.sendmsg5)
         self.sendmsg6_button.clicked.connect(self.sendmsg6)
         self.settings_gear.clicked.connect(self.edit_configuration_settings)
+        self.tune_button.toggled.connect(self.toggle_tune)
         self.inputbox.textChanged.connect(self.handle_text_change)
         self.spinBox_speed.valueChanged.connect(self.spinboxspeed)
         self.spinBox_speed.setValue(20)
@@ -204,6 +205,7 @@ class WinKeyer(QtWidgets.QMainWindow):
         self.host_init()
         if self.port:
             self.setmode()
+            self.apply_keyer_extras()
 
     def loadsaved(self):
         """
@@ -250,6 +252,7 @@ class WinKeyer(QtWidgets.QMainWindow):
         with open(home + "/.pywinkeyer.json", "wt", encoding="utf-8") as file_handle:
             file_handle.write(json.dumps(self.settings_dict))
         self.setmode()
+        self.apply_keyer_extras()
 
     def host_init(self):
         """
@@ -371,6 +374,31 @@ class WinKeyer(QtWidgets.QMainWindow):
             command = b"\x0e" + int_register.to_bytes()
             self._port_write(command)
 
+    def apply_keyer_extras(self):
+        """Send PinConfig (PTT enable), weighting, PTT lead/tail, Farnsworth, and sidetone."""
+        if not (hasattr(self.port, "write") and self.port and self.port.is_open):
+            return
+
+        # Enable KeyOut 1 (bit 2) and PTT output (bit 0) -> 0x05
+        self._port_write(b"\x09\x05")
+
+        weight = int(self.settings_dict.get("weight", 50))
+        if 10 <= weight <= 90:
+            self._port_write(b"\x03" + bytes([weight]))
+
+        # Convert ms (0-2500) to K1EL 10 ms units (0-250)
+        ptt_lead = min(250, max(0, int(self.settings_dict.get("ptt_lead", 0)) // 10))
+        ptt_tail = min(250, max(0, int(self.settings_dict.get("ptt_tail", 0)) // 10))
+        self._port_write(b"\x04" + bytes([ptt_lead, ptt_tail]))
+
+        farnsworth = int(self.settings_dict.get("farnsworth_wpm", 0))
+        if farnsworth == 0 or 10 <= farnsworth <= 99:
+            self._port_write(b"\x0D" + bytes([farnsworth]))
+
+        sidetone = int(self.settings_dict.get("sidetone_freq", 6))
+        if 0 <= sidetone <= 15:
+            self._port_write(b"\x01" + bytes([sidetone]))
+
     def sendblended(self, msg):
         """
         a way to glue together two characters to send a prosign.
@@ -394,6 +422,13 @@ class WinKeyer(QtWidgets.QMainWindow):
         if hasattr(self.port, "write"):
             command = b"\x08"
             self._port_write(command)
+
+    def toggle_tune(self, checked: bool):
+        """Toggle WinKeyer tune state when tune_button is checked/unchecked."""
+        if checked:
+            self.tuneon()
+        else:
+            self.tuneoff()
 
     def tuneon(self):
         """
@@ -605,6 +640,7 @@ signal.signal(signal.SIGTERM, handle_sigint)
 keyer.host_init()
 if keyer.port:
     keyer.setmode()
+    keyer.apply_keyer_extras()
 rpcwidget = RPCWidget()
 timer = QTimer()
 timer.timeout.connect(keyer.checkmessage)  # Do not do this.
