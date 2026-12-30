@@ -35,6 +35,17 @@ class Settings(QtWidgets.QDialog):
         self.auto_space.setChecked(bool(mode_register[6] == "1"))
         self.ct_spacing.setChecked(bool(mode_register[7] == "1"))
 
+        if hasattr(self, "weight"):
+            self.weight.setValue(int(self.preference.get("weight", 50)))
+        if hasattr(self, "ptt_lead"):
+            self.ptt_lead.setValue(int(self.preference.get("ptt_lead", 0)))
+        if hasattr(self, "ptt_tail"):
+            self.ptt_tail.setValue(int(self.preference.get("ptt_tail", 0)))
+        if hasattr(self, "farnsworth_wpm"):
+            self.farnsworth_wpm.setValue(int(self.preference.get("farnsworth_wpm", 0)))
+        if hasattr(self, "sidetone_freq"):
+            self.sidetone_freq.setValue(int(self.preference.get("sidetone_freq", 6)))
+
     def save_changes(self):
         """
         Write preferences to json file.
@@ -61,3 +72,15 @@ class Settings(QtWidgets.QDialog):
         themode = x.get(self.key_mode.currentText(), "00")
         mode_register = mode_register[:2] + themode + mode_register[4:]
         self.preference["mode_register"] = mode_register
+
+        if hasattr(self, "weight"):
+            self.preference["weight"] = self.weight.value()
+        if hasattr(self, "ptt_lead"):
+            self.preference["ptt_lead"] = self.ptt_lead.value()
+        if hasattr(self, "ptt_tail"):
+            self.preference["ptt_tail"] = self.ptt_tail.value()
+        if hasattr(self, "farnsworth_wpm"):
+            farns = self.farnsworth_wpm.value()
+            self.preference["farnsworth_wpm"] = 0 if 1 <= farns <= 9 else farns
+        if hasattr(self, "sidetone_freq"):
+            self.preference["sidetone_freq"] = self.sidetone_freq.value()
