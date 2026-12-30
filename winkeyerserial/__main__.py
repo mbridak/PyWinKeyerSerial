@@ -450,6 +450,10 @@ class WinKeyer(QtWidgets.QMainWindow):
         """
         Stop the keydown
         """
+        if hasattr(self, "tune_button") and self.tune_button.isChecked():
+            self.tune_button.blockSignals(True)
+            self.tune_button.setChecked(False)
+            self.tune_button.blockSignals(False)
         if hasattr(self.port, "write"):
             command = b"\x0a"
             self._port_write(command)
