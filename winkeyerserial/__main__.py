@@ -46,29 +46,22 @@ You really should have gotten the one with the speedpot.....
 
 # pylint: disable=no-name-in-module, c-extension-no-member, global-statement, bare-except
 
-import sys
-import os
 import json
-import time
-
-from pathlib import Path
-from xmlrpc.server import SimpleXMLRPCServer
-from xmlrpc.server import SimpleXMLRPCRequestHandler
 import logging
-
+import os
+import sys
+import time
+from pathlib import Path
+from xmlrpc.server import SimpleXMLRPCRequestHandler, SimpleXMLRPCServer
 
 import serial
-from serial.tools.list_ports import comports
-
-from PyQt6 import QtWidgets
-from PyQt6.QtWidgets import QWidget
-from PyQt6.QtCore import QDir
+from PyQt6 import QtWidgets, uic
+from PyQt6.QtCore import QDir, QThread, QTimer
 
 # from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFontDatabase
-from PyQt6 import uic
-from PyQt6.QtCore import QTimer
-from PyQt6.QtCore import QThread
+from PyQt6.QtWidgets import QWidget
+from serial.tools.list_ports import comports
 
 try:
     from settings import Settings
@@ -168,6 +161,7 @@ class WinKeyer(QtWidgets.QMainWindow):
         data_path = self.working_path / "main.ui"
         super().__init__(*args, **kwargs)
         uic.loadUi(data_path, self)
+        self.device_is_busy = False
         self.sendmsg1_button.clicked.connect(self.sendmsg1)
         self.sendmsg2_button.clicked.connect(self.sendmsg2)
         self.sendmsg3_button.clicked.connect(self.sendmsg3)
@@ -278,7 +272,9 @@ class WinKeyer(QtWidgets.QMainWindow):
             self.port.dsrdtr = True
             self.port.rtscts = False
             self.port.timeout = 0
-            self.port.write_timeout = 1  # prevent writes from blocking forever if the device stops responding
+            self.port.write_timeout = (
+                1  # prevent writes from blocking forever if the device stops responding
+            )
             self.port.open()
             if not self.port.is_open:
                 self.outputbox.insertPlainText(
@@ -332,7 +328,9 @@ class WinKeyer(QtWidgets.QMainWindow):
             # A timed-out write is expected when the device is gone (e.g. during shutdown).
             # Log only once per failure episode to avoid flooding the log.
             if not self._write_timeout_logged:
-                logging.warning("_port_write: write timeout, device may be disconnected")
+                logging.warning(
+                    "_port_write: write timeout, device may be disconnected"
+                )
                 self._write_timeout_logged = True
             return
         if self._write_timeout_logged:
@@ -393,7 +391,7 @@ class WinKeyer(QtWidgets.QMainWindow):
 
         farnsworth = int(self.settings_dict.get("farnsworth_wpm", 0))
         if farnsworth == 0 or 10 <= farnsworth <= 99:
-            self._port_write(b"\x0D" + bytes([farnsworth]))
+            self._port_write(b"\x0d" + bytes([farnsworth]))
 
         sidetone = int(self.settings_dict.get("sidetone_freq", 6))
         if 0 <= sidetone <= 15:
@@ -536,7 +534,7 @@ class WinKeyer(QtWidgets.QMainWindow):
             if self.port.in_waiting:
                 byte = self.port.read(1)
                 if (byte[0] & b"\xc0"[0]) == b"\xc0"[0]:  # Status Change
-                    pass
+                    self.device_is_busy = bool(byte & 0x04)
                 elif (byte[0] & b"\xc0"[0]) == b"\x80"[0]:  # speed pot change
                     self.potspeed(byte[0])
                 else:  # process echoback character
@@ -610,7 +608,9 @@ class WinKeyer(QtWidgets.QMainWindow):
         try:
             # rpcwidget may not exist if shutdown fires before module-level setup completes.
             rpcwidget.thread.stop()
-            rpcwidget.thread.wait(1000)  # wait at most 1 second for the RPC thread to exit
+            rpcwidget.thread.wait(
+                1000
+            )  # wait at most 1 second for the RPC thread to exit
         except Exception:
             pass
         app.quit()
@@ -673,6 +673,11 @@ def clearbuffer() -> None:
 def sendblended(msg) -> None:
     """doc"""
     keyer.sendblended(msg)
+
+
+def is_busy() -> bool:
+    """Return keyer busy state as a bool."""
+    return keyer.device_is_busy
 
 
 def main():
